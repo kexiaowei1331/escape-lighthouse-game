@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Tidebound Lighthouse — an escape room</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage" aria-label="The Tidebound Lighthouse escape room game">
+  <header id="hud">
+    <div id="brand">
+      <span id="brand-mark">◉</span>
+      <div>
+        <h1>The Tidebound Lighthouse</h1>
+        <p>Storm night · lamp room · the stair door is chained shut</p>
+      </div>
+    </div>
+    <div id="hud-stats">
+      <div class="stat"><label>Time left</label><strong id="clock">10:00</strong></div>
+      <div class="stat"><label>Score</label><strong id="score">1000</strong></div>
+      <div class="stat"><label>Step</label><strong id="step-count">1 / 6</strong></div>
+      <button id="btn-notebook" class="hud-btn" type="button">📓 Clues</button>
+      <button id="btn-hint" class="hud-btn" type="button">💡 Hint −75</button>
+      <button id="btn-sound" class="hud-btn" type="button">🔊</button>
+      <button id="btn-restart" class="hud-btn" type="button">↺ Restart</button>
+    </div>
+  </header>
+
+  <section id="room-wrap">
+    <svg id="room" viewBox="0 0 1280 560" role="img" aria-label="A lighthouse lamp room at night">
+      <defs>
+        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#42537c"/><stop offset=".55" stop-color="#2e3d63"/>
+          <stop offset="1" stop-color="#1e2a4a"/>
+        </linearGradient>
+        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0d2138"/><stop offset=".6" stop-color="#123a5c"/>
+          <stop offset="1" stop-color="#0a2c47"/>
+        </linearGradient>
+        <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f2cd7e"/><stop offset=".5" stop-color="#b8862f"/>
+          <stop offset="1" stop-color="#7c5514"/>
+        </linearGradient>
+        <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#7a4b26"/><stop offset="1" stop-color="#4c2c13"/>
+        </linearGradient>
+        <radialGradient id="lensGlow" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="#fff6d8"/><stop offset=".45" stop-color="#ffd97a"/>
+          <stop offset="1" stop-color="#ff9d2e" stop-opacity=".15"/>
+        </radialGradient>
+        <radialGradient id="lampGlow" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="#ffe9b0" stop-opacity=".85"/>
+          <stop offset="1" stop-color="#ffb347" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#ffe9a8" stop-opacity=".92"/>
+          <stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1280" height="560" fill="url(#wall)"/>
+      <!-- riveted iron wall panels -->
+      <g stroke="#0e1628" stroke-width="3" opacity=".65">
+        <path d="M0 120 H1280 M0 300 H1280 M0 470 H1280"/>
+        <path d="M210 0 V560 M470 0 V560 M820 0 V560 M1060 0 V560"/>
+      </g>
+      <g fill="#54648c">
+        <circle cx="210" cy="120" r="5"/><circle cx="470" cy="120" r="5"/>
+        <circle cx="820" cy="120" r="5"/><circle cx="1060" cy="120" r="5"/>
+        <circle cx="210" cy="300" r="5"/><circle cx="470" cy="300" r="5"/>
+        <circle cx="820" cy="300" r="5"/><circle cx="1060" cy="300" r="5"/>
+      </g>
+      <rect y="492" width="1280" height="68" fill="#0d1424"/>
+      <path d="M0 492 H1280" stroke="#3d4c74" stroke-width="4"/>
+      <g stroke="#1d2947" stroke-width="3">
+        <path d="M120 560 L300 492 M420 560 L540 492 M760 560 L820 492 M1080 560 L1060 492"/>
+      </g>
+
+      <!-- storm window with sea -->
+      <g id="window-art">
+        <rect x="486" y="34" width="308" height="252" rx="120" fill="url(#sea)" stroke="#0b1220" stroke-width="10"/>
+        <circle cx="716" cy="92" r="26" fill="#e8eef7" opacity=".9"/>
+        <circle cx="704" cy="86" r="22" fill="#0d2138" opacity=".55"/>
+        <g fill="none" stroke="#9fd4ff" stroke-width="4" opacity=".75" stroke-linecap="round">
+          <path d="M510 214 q34 -18 68 0 t68 0 t68 0 t62 0"/>
+          <path d="M522 244 q34 -16 68 0 t68 0 t68 0"/>
+          <path d="M548 182 q28 -14 56 0 t56 0 t56 0"/>
+        </g>
+        <g id="rain" stroke="#bcd9ff" stroke-width="2" opacity=".5" stroke-linecap="round"></g>
+        <path d="M640 34 V286 M486 160 H794" stroke="#0b1220" stroke-width="8"/>
+      </g>
+
+      <!-- rotating beam, revealed when the lens turns -->
+      <g id="beam-group" opacity="0">
+        <polygon points="640,196 1280,96 1280,300" fill="url(#beam)"/>
+        <polygon points="640,196 0,118 0,282" fill="url(#beam)" opacity=".55"/>
+      </g>
+
+      <!-- tide chart -->
+      <g id="tidechart-art">
+        <rect x="52" y="52" width="150" height="196" rx="6" fill="#e8dcc0" stroke="#8a6f3c" stroke-width="4"/>
+        <text x="127" y="82" text-anchor="middle" font-size="17" font-weight="700" fill="#4a3a18">TIDE TABLE</text>
+        <g font-size="15" fill="#5a4820" font-family="monospace">
+          <text x="70" y="114">HIGH 21:04</text>
+          <text x="70" y="142">LOW&nbsp; 03:17</text>
+          <text x="70" y="170">HIGH 09:41</text>
+          <text x="70" y="198">LOW&nbsp; 15:52</text>
+        </g>
+        <ellipse cx="127" cy="136" rx="58" ry="17" fill="none" stroke="#b33a2b" stroke-width="3.5"/>
+        <path d="M66 224 q20 -12 40 0 t40 0 t40 0" fill="none" stroke="#2e6f8e" stroke-width="3"/>
+      </g>
+
+      <!-- keeper's coat on hooks -->
+      <g id="coat-art">
+        <circle cx="268" cy="70" r="7" fill="url(#brass)"/>
+        <circle cx="330" cy="70" r="7" fill="url(#brass)"/>
+        <path d="M262 78 q38 -16 76 0 l20 66 -16 6 8 118 q-50 14 -100 0 l8 -118 -16 -6 z"
+              fill="#37503c" stroke="#1d2f22" stroke-width="4"/>
+        <path d="M300 78 v186" stroke="#22392a" stroke-width="4"/>
+        <rect x="262" y="196" width="34" height="30" rx="4" fill="#2c4433" stroke="#1d2f22" stroke-width="3"/>
+        <rect x="306" y="196" width="34" height="30" rx="4" fill="#2c4433" stroke="#1d2f22" stroke-width="3"/>
+        <g fill="#d9b45c"><circle cx="300" cy="120" r="4"/><circle cx="300" cy="152" r="4"/><circle cx="300" cy="184" r="4"/></g>
+      </g>
+
+      <!-- signal flags -->
+      <g id="flags-art">
+        <path d="M872 56 H1052" stroke="#0b1220" stroke-width="4"/>
+        <polygon points="884,56 918,56 901,96" fill="#c9402f"/>
+        <rect x="928" y="56" width="34" height="34" fill="#e8eef7"/>
+        <polygon points="972,56 1006,56 1006,90 972,90" fill="#2e6f8e"/>
+        <polygon points="1016,56 1050,56 1033,96" fill="#e0a92e"/>
+      </g>
+
+      <!-- the great lens -->
+      <g id="lens-art">
+        <ellipse cx="640" cy="452" rx="150" ry="20" fill="#0a101f"/>
+        <path d="M596 448 L618 330 H662 L684 448 Z" fill="#26324f" stroke="#0b1220" stroke-width="4"/>
+        <rect x="560" y="316" width="160" height="22" rx="8" fill="url(#brass)"/>
+        <g id="lens-rings">
+          <ellipse cx="640" cy="196" rx="96" ry="122" fill="url(#lensGlow)" opacity=".55"/>
+          <ellipse cx="640" cy="196" rx="96" ry="122" fill="none" stroke="url(#brass)" stroke-width="9"/>
+          <ellipse cx="640" cy="196" rx="72" ry="98" fill="none" stroke="#e9c46a" stroke-width="5" opacity=".85"/>
+          <ellipse cx="640" cy="196" rx="48" ry="74" fill="none" stroke="#f2d492" stroke-width="5" opacity=".8"/>
+          <ellipse cx="640" cy="196" rx="24" ry="48" fill="none" stroke="#fff0c0" stroke-width="5" opacity=".85"/>
+          <path d="M544 196 H736 M640 74 V318" stroke="#b8862f" stroke-width="4" opacity=".7"/>
+        </g>
+        <circle id="lens-core" cx="640" cy="196" r="17" fill="#5a6478"/>
+        <text id="beam-digits" x="640" y="372" text-anchor="middle" font-size="30"
+              font-weight="800" fill="#ffe9a8" opacity="0" letter-spacing="10">7 1 3</text>
+      </g>
+
+      <!-- counterweight winch -->
+      <g id="winch-art">
+        <rect x="806" y="330" width="18" height="128" fill="#26324f"/>
+        <circle cx="815" cy="330" r="42" fill="none" stroke="url(#brass)" stroke-width="10"/>
+        <path d="M815 288 V372 M773 330 H857 M786 301 L844 359 M844 301 L786 359" stroke="#b8862f" stroke-width="6"/>
+        <circle cx="815" cy="330" r="11" fill="#7c5514"/>
+        <path d="M815 372 V442" stroke="#8a93a8" stroke-width="4" stroke-dasharray="6 5"/>
+        <rect id="counterweight" x="788" y="442" width="54" height="42" rx="6" fill="#39466a" stroke="#0b1220" stroke-width="4"/>
+        <text id="notch-label" x="815" y="268" text-anchor="middle" font-size="19"
+              font-weight="800" fill="#d9b45c">NOTCH –</text>
+      </g>
+
+      <!-- desk with lamp, logbook, morse key, drawer -->
+      <g id="desk-art">
+        <rect x="56" y="392" width="372" height="20" rx="5" fill="url(#wood)"/>
+        <rect x="72" y="412" width="20" height="82" fill="#3c2410"/>
+        <rect x="392" y="412" width="20" height="82" fill="#3c2410"/>
+        <rect x="250" y="412" width="158" height="66" rx="6" fill="#5d3a1c" stroke="#2e1c0a" stroke-width="4"/>
+        <circle cx="329" cy="445" r="8" fill="url(#brass)"/>
+        <g id="drawer-code-dots" fill="#d9b45c">
+          <circle cx="292" cy="428" r="4"/><circle cx="316" cy="428" r="4"/>
+          <circle cx="340" cy="428" r="4"/><circle cx="364" cy="428" r="4"/>
+        </g>
+        <!-- oil lamp -->
+        <circle id="lamp-halo" cx="128" cy="330" r="86" fill="url(#lampGlow)" opacity="0"/>
+        <path d="M104 392 q24 -14 48 0 l-6 -34 h-36 z" fill="url(#brass)"/>
+        <path d="M114 358 q14 -44 28 0 z" fill="#cfe4f2" opacity=".55" stroke="#8fb6cc" stroke-width="3"/>
+        <ellipse id="lamp-flame" cx="128" cy="338" rx="7" ry="15" fill="#ffb347" opacity="0"/>
+        <!-- logbook -->
+        <g id="logbook-art">
+          <path d="M176 392 l6 -30 q34 -10 62 2 v28 q-32 -10 -62 -2 z" fill="#e8dcc0" stroke="#8a6f3c" stroke-width="3"/>
+          <path d="M244 364 q30 -12 60 -2 l6 30 q-30 -8 -60 2 z" fill="#f2e8ce" stroke="#8a6f3c" stroke-width="3"/>
+          <g stroke="#9a8256" stroke-width="2.4">
+            <path d="M190 374 h42 M190 383 h36 M256 374 h40 M256 383 h34"/>
+          </g>
+        </g>
+        <!-- morse key -->
+        <g id="morse-art">
+          <rect x="330" y="376" width="86" height="14" rx="5" fill="#26324f"/>
+          <path d="M342 376 L404 356" stroke="url(#brass)" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="408" cy="354" r="11" fill="#8c2f22"/>
+          <circle id="morse-lamp" cx="348" cy="362" r="7" fill="#5a6478"/>
+        </g>
+      </g>
+
+      <!-- toolbox -->
+      <g id="toolbox-art">
+        <rect x="470" y="446" width="116" height="50" rx="8" fill="#8c2f22" stroke="#4c1409" stroke-width="4"/>
+        <path d="M470 466 H586" stroke="#4c1409" stroke-width="4"/>
+        <path d="M502 446 q26 -24 52 0" fill="none" stroke="#d9b45c" stroke-width="6"/>
+        <rect x="518" y="458" width="20" height="16" rx="3" fill="url(#brass)"/>
+      </g>
+
+      <!-- chained stair door -->
+      <g id="door-art">
+        <rect x="1108" y="120" width="140" height="374" rx="10" fill="url(#wood)" stroke="#241305" stroke-width="7"/>
+        <g stroke="#2e1c0a" stroke-width="4">
+          <path d="M1143 120 V494 M1178 120 V494 M1213 120 V494"/>
+          <path d="M1108 220 H1248 M1108 380 H1248"/>
+        </g>
+        <rect x="1124" y="150" width="108" height="52" rx="8" fill="#101a2e"/>
+        <text x="1178" y="184" text-anchor="middle" font-size="21" font-weight="800" fill="#d9b45c">STAIRS ↓</text>
+        <g id="door-chain" stroke="#9aa6bd" stroke-width="7" fill="none" stroke-linecap="round">
+          <path d="M1108 300 q70 34 140 0"/>
+          <path d="M1108 336 q70 -30 140 0"/>
+        </g>
+        <circle cx="1178" cy="318" r="19" fill="url(#brass)" stroke="#5e420e" stroke-width="4"/>
+        <circle cx="1178" cy="312" r="6" fill="#2e1c0a"/>
+        <rect x="1174" y="314" width="8" height="14" fill="#2e1c0a"/>
+        <circle cx="1132" cy="318" r="9" fill="url(#brass)"/>
+      </g>
+
+      <rect id="darkness" width="1280" height="560" fill="#04070f" opacity=".66" pointer-events="none"/>
+      <g id="hotspots"></g>
+      <g id="dust"></g>
+    </svg>
+    <div id="toast" hidden></div>
+    <div id="objective"><span>Objective</span><strong id="objective-text"></strong></div>
+  </section>
+
+  <footer id="tray">
+    <div id="inventory" aria-label="Inventory"></div>
+    <p id="message">The storm took the lamp, the chain took the door. Ten minutes of tide left.</p>
+  </footer>
+
+  <div id="overlay" hidden>
+    <section id="panel" role="dialog" aria-modal="true">
+      <button id="panel-close" type="button" aria-label="Close">✕</button>
+      <h2 id="panel-title"></h2>
+      <div id="panel-body"></div>
+    </section>
+  </div>
+
+  <div id="end-screen" hidden>
+    <div id="end-card">
+      <p id="end-kicker">THE TIDEBOUND LIGHTHOUSE</p>
+      <h2 id="end-title"></h2>
+      <p id="end-text"></p>
+      <div id="end-stats"></div>
+      <button id="btn-again" type="button">Play again</button>
+    </div>
+  </div>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
